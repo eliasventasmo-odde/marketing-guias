@@ -103,6 +103,7 @@ const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.get
 const dayN=()=>S&&S.cfg?Math.round((pkey(dkey())-pkey(S.cfg.start))/864e5)+1:0;
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=n=>n==null?'—':n.toFixed(1).replace('.',',');
 
 function plan(){const c=S.cfg,out=[];for(let n=1;n<=7;n++){const sl=Math.min(c.target,c.current+15*n);out.push({n,sl,bed:toMin(c.wake)-sl,date:new Date(pkey(c.start).getTime()+(n-1)*864e5)})}return out}
@@ -182,7 +183,7 @@ function cNap(){
  const d=today(),nap=S.cfg.nap;let b;
  if(!d.pre)b=`<div class="step">Paso 1 de 3</div><h2>Antes de la siesta</h2><p class="muted">Puntúa cómo estás ahora mismo, del 1 al 10.</p>${ranges('pre',null)}<div class="row"><button class="pri" data-act="pre">Guardar notas</button></div>`;
  else if(!d.nap){const ok=inWindow(),m=nowMin();
-  b=`<div class="step">Paso 2 de 3</div><h2>Siesta de ${nap} minutos</h2><ul class="chk"><li>Luz baja</li><li>Silencio o ruido blanco</li><li>Móvil en modo avión (deja esta pestaña abierta para la alarma)</li><li>Nunca en el coche</li></ul>
+  b=`<div class="step">Paso 2 de 3</div><h2>Siesta de ${nap} minutos</h2><ul class="chk"><li>Luz baja</li><li>Silencio o ruido blanco</li><li>Móvil en modo avión (deja esta pestaña abierta para la alarma)</li><li>Alarma suave (la pone la app)</li><li>Nunca en el coche: tu cuerpo aprendería a dormirse al volante</li></ul><p class="muted">No la alargues a 40–60 min: caerías en sueño profundo y te levantarías aturdido.</p>
   ${ok?'':`<div class="warn">${m<780?'La ventana abre a las 13:00.':`Ya no da tiempo: la siesta debe acabar antes de las 16:00. Más tarde invadirías tu descanso nocturno.`}</div>`}
   <div class="row"><button class="sun" data-act="start" ${ok?'':'disabled'}>Empezar siesta</button></div>`}
  else if(!d.nap.end)b=`<div class="step">Paso 2 de 3</div><h2>Descansando…</h2><p>Quedan <b id="napt2">${mmss(d.nap.start+napLen()-Date.now())}</b>. Sonará una alarma suave.</p><div class="row"><button data-act="stop">Terminar ya</button></div>`;
@@ -195,12 +196,14 @@ function cNap(){
 
 function cMem(){
  const d=today(),me=d.mem;let b;
- if(!me)b=`<h2>Minitest de memoria</h2><p>Memoriza 8 palabras. A los 30 minutos intenta recordarlas.</p><div class="row"><button class="pri" data-act="mem-new">Ver 8 palabras</button></div>`;
- else if(!me.at)b=`<h2>Memoriza</h2><div class="words">${me.w.map(w=>`<span>${w}</span>`).join('')}</div><div class="row"><button class="pri" data-act="mem-hide">Ya las tengo, ocultar</button></div>`;
+ if(!me)b=`<h2>Minitest de memoria</h2><p>Memoriza 8 palabras y trata de recordarlas media hora después. Hazlo antes o después de la siesta.</p>
+  <label for="own">Escribe tus 8 palabras (separadas por comas o en líneas)</label><textarea id="own" autocomplete="off" placeholder="Ejemplo: faro, limón, violín, tren, nube, ancla, fresa, puente"></textarea><p class="muted" id="ownmsg"></p>
+  <div class="row"><button class="pri" data-act="mem-own">Usar mis palabras</button><button data-act="mem-new">Generar 8 al azar</button></div>`;
+ else if(!me.at)b=`<h2>Memoriza estas 8</h2><p class="muted">Cuando pulses ocultar empiezan los 30 minutos.</p><div class="words">${me.w.map(w=>`<span>${esc(w)}</span>`).join('')}</div><div class="row"><button class="pri" data-act="mem-hide">Ya las tengo, ocultar</button></div>`;
  else if(me.score==null){const left=me.at+MEM_WAIT-Date.now();memReady=left<=0;
   b=left>0?`<h2>Espera</h2><p>Podrás escribir las palabras dentro de <b id="memt">${mmss(left)}</b>.</p><p class="muted">Puedes cerrar la app: el tiempo sigue contando.</p>`
   :`<h2>¿Qué palabras recuerdas?</h2><label for="rec">Escríbelas separadas por comas o espacios</label><textarea id="rec" autocomplete="off"></textarea><div class="row"><button class="pri" data-act="mem-check">Comprobar</button></div>`}
- else b=`<h2>Memoria: ${me.score}/8</h2><div class="words">${me.w.map(w=>`<span class="${me.hit.includes(w)?'hit':''}">${w}</span>`).join('')}</div>`;
+ else b=`<h2>Memoria: ${me.score}/8</h2><div class="words">${me.w.map(w=>`<span class="${me.hit.includes(w)?'hit':''}">${esc(w)}</span>`).join('')}</div>`;
  return`<div class="card"><div class="step">Opcional, cada día</div>${b}</div>`;
 }
 
@@ -225,6 +228,7 @@ function cReport(){
  const n=dayN();
  return`<div class="card wide"><div class="step">${n>7?'Resultado final':'Informe provisional · se cierra el día 7'}</div><h2>¿Te funciona la siesta?</h2>
  <div class="verdict ${cls}" style="background:none;border:0;padding:0">${v}</div>
+ <table style="margin-top:10px"><tbody><tr><td>¿Te concentras mejor por la tarde?</td><td class="n">${delta==null?'—':delta>=1?'Sí':'No claro'}</td></tr><tr><td>¿Sigues durmiendo bien por la noche?</td><td class="n">${nights.length?(good>=nights.length*.7?'Sí':'No'):'—'}</td></tr></tbody></table>
  <div class="grid" style="margin-top:14px"><div class="bars"><p class="muted">Media antes (gris) y después (violeta) de la siesta · ${naps.length} siestas</p>${rows}</div>
  <div><table><tbody><tr><td>Mejora media de energía y concentración</td><td class="n">${delta==null?'—':(delta>0?'+':'')+f1(delta)}</td></tr>
  <tr><td>Noches buenas (en horario y calidad 6 o más)</td><td class="n">${good}/${nights.length}</td></tr>
@@ -232,6 +236,21 @@ function cReport(){
  <tr><td>Días registrados</td><td class="n">${ds.length}</td></tr></tbody></table></div></div></div>`;
 }
 
+function cGuide(){
+ const R=[['Bloque nocturno fijo','7 h 30 min, siempre a la misma hora, fines de semana incluidos. Ejemplo del libro: de 23:30 a 07:00.'],
+ ['Si ahora duermes menos','Ajusta poco a poco: 15 minutos más cada noche hasta llegar a la meta.'],
+ ['Una sola siesta','20 minutos, entre las 13:00 y las 16:00. Más tarde invadirías tu descanso nocturno.'],
+ ['Duración','40–60 minutos es arriesgado: sueño profundo y te levantas aturdido. El libro llama ideal a la de 30; empieza con 20.'],
+ ['Entorno','Luz baja, silencio o ruido blanco, móvil en modo avión y una alarma suave.'],
+ ['Si no te duermes','No pasa nada: descansar sin dormir también cuenta.'],
+ ['Antes y después de cada siesta','Nota del 1 al 10 a energía, concentración y ánimo.'],
+ ['Minitest casero','Memoriza 8 palabras y trata de recordarlas media hora después.'],
+ ['En el trabajo','Preséntala como higiene mental, no como pereza.'],
+ ['Nunca en el coche','Tu subconsciente aprende rápido y es mala idea acostumbrarlo a dormirse en el coche.'],
+ ['Salud primero','Con insomnio o un trastorno del sueño diagnosticado, no experimentes: consulta antes a un profesional.'],
+ ['Al terminar los 7 días','Revisa tus registros: ¿te concentras mejor por la tarde? ¿sigues durmiendo bien? Si la siesta mejora tu día sin robarte la noche, eres bifásico.']];
+ return`<div class="card wide"><div class="step">Lo que dice el libro</div><h2>Reglas del experimento</h2><table><tbody>${R.map(([a,b])=>`<tr><td style="font-weight:600;width:34%">${a}</td><td>${b}</td></tr>`).join('')}</tbody></table></div>`;
+}
 function cTools(){
  return`<div class="card"><h2>Si trabajas</h2><p>Plantea la siesta como higiene mental, no como pereza:</p><p><i>«Voy a probar una siesta corta para rendir mejor por la tarde sin perder horas de sueño.»</i></p><div class="row"><button data-act="copy-phrase">Copiar frase</button></div></div>
  <div class="card"><h2>Ajustes</h2><label for="napset">Duración de la siesta</label><select id="napset"><option value="20"${S.cfg.nap==20?' selected':''}>20 minutos</option><option value="30"${S.cfg.nap==30?' selected':''}>30 minutos</option></select>
@@ -240,9 +259,9 @@ function cTools(){
 
 function render(){
  const main=document.getElementById('main');
- if(!S||!S.cfg){main.innerHTML=S&&S.blocked?vBlocked():vSetup();drawDial();return}
+ if(!S||!S.cfg){main.innerHTML=S&&S.blocked?vBlocked():vSetup()+cGuide();drawDial();return}
  vNow();drawDial();
- main.innerHTML=cNap()+cNight()+cMem()+cPlan()+cReport()+cTools();
+ main.innerHTML=cNap()+cNight()+cMem()+cPlan()+cReport()+cGuide()+cTools();
 }
 
 /* ---------- eventos ---------- */
@@ -261,6 +280,7 @@ document.addEventListener('click',async e=>{
  else if(a==='stop'){d.nap.end=Date.now();save()}
  else if(a==='post'){d.post=readR('post');d.nap.slept=document.getElementById('slept').value;save()}
  else if(a==='mem-new'){const w=[...WORDS].sort(()=>Math.random()-.5).slice(0,8);d.mem={w};save()}
+ else if(a==='mem-own'){const w=[...new Set(document.getElementById('own').value.split(/[\s,;.]+/).map(x=>x.trim()).filter(Boolean))];if(w.length!==8){document.getElementById('ownmsg').textContent=`Llevas ${w.length} palabras distintas; necesitas exactamente 8.`;return}d.mem={w};save()}
  else if(a==='mem-hide'){d.mem.at=Date.now();save()}
  else if(a==='mem-check'){const said=new Set(document.getElementById('rec').value.split(/[\s,;.]+/).map(norm).filter(Boolean));d.mem.hit=d.mem.w.filter(w=>said.has(norm(w)));d.mem.score=d.mem.hit.length;save()}
  else if(a==='copy'||a==='copy-phrase'){const txt=a==='copy'?JSON.stringify(S,null,1):'Voy a probar una siesta corta para rendir mejor por la tarde sin perder horas de sueño.';try{await navigator.clipboard.writeText(txt);b.textContent='Copiado'}catch(x){b.textContent='No se pudo copiar'}return}
