@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bifásico 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calma nocturna, un cuaderno de sueño honesto, sin ruido.
+   IDEA: un diario de sueño con un reloj de 24 h como portada.
+   PICTURE: dial de 24 h con el bloque nocturno, la ventana de siesta y la aguja de ahora.
+   COLOUR and TYPE: noche violeta profunda, luna lavanda, sol de tarde coral; Young Serif + Instrument Sans.
+   LAYOUT: banda nocturna con dial + acción del momento; debajo tarjetas del día en rejilla. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f2fa,#120d1f);--card:light-dark(#fff,#1c152f);--ink:light-dark(#1b1430,#eee9f8);
+--mute:light-dark(#5f5778,#a89fc2);--line:light-dark(#e3dcef,#2f2647);
+--moon:light-dark(#4b3a8f,#9c8cf0);--sun:light-dark(#d9572f,#ff8a62);--ok:light-dark(#2c7a5b,#62c99b);
+--hero:#241943;--heroink:#f1ecff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:22px;margin-bottom:10px}
+.band{padding:clamp(22px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--hero);color:var(--heroink)}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+.pill{background:#ffffff1f;border-radius:99px;padding:6px 14px;font-weight:600;white-space:nowrap}
+.heroGrid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.dial svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;justify-content:center;font-size:14px;opacity:.85;margin-top:6px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.now .k{font-size:15px;opacity:.8}.now .big{font-family:"Young Serif",serif;font-size:clamp(40px,8vw,76px);line-height:1;margin:8px 0 12px;white-space:nowrap}
+.now p{max-width:60ch;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;max-width:1240px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card.wide{grid-column:1/-1}
+.muted{color:var(--mute);font-size:14px}
+.step{font-size:13px;color:var(--mute);margin-bottom:4px}
+label{display:block;font-weight:500;margin:12px 0 4px}
+.rg{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.2em;gap:10px;align-items:center;margin:8px 0}
+.rg b{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--moon);height:32px}
+input[type=time],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:110px}
+button{font:inherit;font-weight:600;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--moon);border-color:var(--moon);color:#fff}
+button.sun{background:var(--sun);border-color:var(--sun);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.warn{border-left:4px solid var(--sun);padding:8px 12px;background:light-dark(#fff3ee,#2a1a1a);border-radius:6px;margin:10px 0}
+.good{border-left:4px solid var(--ok);padding:8px 12px;background:light-dark(#eef8f3,#132a20);border-radius:6px;margin:10px 0}
+ul.chk{padding:0;list-style:none;margin:8px 0}ul.chk li{padding:4px 0}ul.chk li::before{content:"○";color:var(--moon);margin-right:8px}
+.words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.words span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;font-weight:600}
+.words .hit{border-color:var(--ok);color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--mute);font-weight:500}
+td.n{text-align:right;white-space:nowrap}
+tr.cur td{background:light-dark(#efeafb,#251d3d);font-weight:600}
+.bars .r{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;margin:10px 0}
+.bar{height:14px;border-radius:7px;background:var(--line);position:relative;margin:3px 0}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:7px}
+.bar small{position:absolute;right:6px;top:-2px;font-size:12px}
+.verdict{font-family:"Young Serif",serif;font-size:clamp(22px,3vw,30px);line-height:1.2;margin:14px 0 6px}
+.scroll{overflow-x:auto}
+@media(max-width:700px){.heroGrid{grid-template-columns:1fr}.dial{max-width:300px;margin:0 auto}}
+@media(max-width:600px){table{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){#hand{transition:transform .6s ease}}
+</style>
+</head>
+<body>
+<section class="band hero">
+ <div class="wrap">
+  <div class="top"><h1>Bifásico 7</h1><span class="pill" id="daypill">Experimento de 7 días</span></div>
+  <div class="heroGrid">
+   <div class="dial"><svg id="dial" viewBox="-14 -14 228 228" role="img" aria-label="Reloj de 24 horas con tu bloque nocturno y la ventana de siesta"></svg>
+    <div class="legend"><span><i class="dot" style="background:#9c8cf0"></i>Noche</span><span><i class="dot" style="background:#ff8a62"></i>Siesta 13–16 h</span></div></div>
+   <div class="now" id="now"><div class="k">Cargando…</div></div>
+  </div>
+ </div>
+</section>
+<main class="band"><div class="grid" id="main"></div></main>
+<script>
+{
+const K='bifasico7.v1';
+const WORDS=['mesa','río','lámpara','tigre','ventana','queso','martillo','nube','guitarra','espejo','barco','manzana','reloj','bosque','tijeras','camello','sombrero','puente','violín','limón','escalera','pájaro','cuchara','volcán','tambor','fresa','ladrillo','delfín','paraguas','montaña','botella','caracol','llave','faro','cebolla','pincel','ancla','girasol','tren','mochila','almohada','cometa','pez','castillo','jarrón','zapato','abeja','globo'];
+const MET=[['e','Energía'],['c','Concentración'],['a','Ánimo']];
+const MEM_WAIT=30*60e3;
+let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+let ac=null,memReady=false,ref=null,busy=false,again=false;
+
+const pad=n=>String(n).padStart(2,'0');
+const dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pkey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const toMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+const dur=m=>Math.floor(m/60)+' h'+(m%60?' '+pad(m%60):'');
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return pad(Math.floor(s/60))+':'+pad(s%60)};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
+const dayN=()=>S&&S.cfg?Math.round((pkey(dkey())-pkey(S.cfg.start))/864e5)+1:0;
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const f1=n=>n==null?'—':n.toFixed(1).replace('.',',');
+
+function plan(){const c=S.cfg,out=[];for(let n=1;n<=7;n++){const sl=Math.min(c.target,c.current+15*n);out.push({n,sl,bed:toMin(c.wake)-sl,date:new Date(pkey(c.start).getTime()+(n-1)*864e5)})}return out}
+function today(){S.days=S.days||{};const k=dkey();return S.days[k]=S.days[k]||{}}
+function napLen(){return (S.cfg&&S.cfg.nap||20)*60e3}
+function inWindow(){const m=nowMin();return m>=780&&m+napLen()/60e3<=960}
+
+function save(){S.t=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}push()}
+async function push(){if(!ref)return;if(busy){again=true;return}busy=true;try{await ref.set({s:JSON.stringify(S),t:S.t})}catch(e){}busy=false;if(again){again=false;push()}}
+
+/* ---------- dial ---------- */
+function pt(h,r){const a=h/24*2*Math.PI-Math.PI/2;return[100+r*Math.cos(a),100+r*Math.sin(a)]}
+function arc(h1,h2,r){const span=((h2-h1)%24+24)%24,[x1,y1]=pt(h1,r),[x2,y2]=pt(h2,r);return`M${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 ${span>12?1:0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`}
+function drawDial(){
+ const p=S&&S.cfg?plan()[Math.min(6,Math.max(0,dayN()-1))]:{bed:23.5*60,sl:450};
+ const bed=(((p.bed%1440)+1440)%1440)/60,wake=bed+p.sl/60;
+ let ticks='';for(let h=0;h<24;h++){const[a,b]=pt(h,h%6?88:85),[c,d]=pt(h,92);ticks+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#ffffff55" stroke-width="${h%6?1:2}"/>`}
+ const lab=[0,6,12,18].map(h=>{const[x,y]=pt(h,104);return`<text x="${x}" y="${y}" fill="#d9d0ff" font-size="11" text-anchor="middle" dominant-baseline="central">${h}h</text>`}).join('');
+ document.getElementById('dial').innerHTML=`<circle cx="100" cy="100" r="96" fill="#2e2253"/><circle cx="100" cy="100" r="74" fill="none" stroke="#ffffff1a" stroke-width="14"/>
+ <path d="${arc(bed,wake,74)}" fill="none" stroke="#9c8cf0" stroke-width="14" stroke-linecap="round"/>
+ <path d="${arc(13,16,74)}" fill="none" stroke="#ff8a62" stroke-width="14" stroke-linecap="round"/>${ticks}${lab}
+ <g id="hand" style="transform-origin:100px 100px"><line x1="100" y1="100" x2="100" y2="34" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="100" cy="26" r="5" fill="#fff"/></g>
+ <circle cx="100" cy="100" r="40" fill="#241943"/><text id="clk" x="100" y="97" fill="#fff" font-size="20" font-family="Young Serif,serif" text-anchor="middle">--:--</text>
+ <text x="100" y="116" fill="#bdb2e6" font-size="9" text-anchor="middle">ahora</text>`;
+ tickDial();
+}
+function tickDial(){const m=nowMin(),h=document.getElementById('hand'),c=document.getElementById('clk');if(h)h.style.transform=`rotate(${m/1440*360}deg)`;if(c)c.textContent=hm(m)}
+
+/* ---------- sonido ---------- */
+function chime(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();[0,2.2,4.4].forEach(o=>[523.25,659.25,783.99].forEach((f,i)=>{const t=ac.currentTime+o+i*.35,os=ac.createOscillator(),g=ac.createGain();os.type='sine';os.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+1.6);os.connect(g).connect(ac.destination);os.start(t);os.stop(t+1.7)}))}catch(e){}}
+
+/* ---------- vistas ---------- */
+const ranges=(pfx,vals)=>MET.map(([k,l])=>`<div class="rg"><span>${l}</span><input type="range" min="1" max="10" id="${pfx}${k}" value="${vals?vals[k]:5}" aria-label="${l}"><b id="${pfx}${k}v">${vals?vals[k]:5}</b></div>`).join('');
+const readR=pfx=>Object.fromEntries(MET.map(([k])=>[k,+document.getElementById(pfx+k).value]));
+
+function vSetup(){
+ document.getElementById('daypill').textContent='Configuración';
+ document.getElementById('now').innerHTML=`<div class="k">Antes de empezar</div><div class="big">7 días</div><p>Un bloque nocturno fijo de 7 h 30 min, una siesta corta entre las 13:00 y las 16:00, y notas antes y después para ver si de verdad te sirve.</p>`;
+ return`<div class="card"><h2>Tu horario</h2>
+ <label for="wake">Hora fija de despertar (también fines de semana)</label><input type="time" id="wake" value="07:00">
+ <label for="cur">¿Cuánto duermes ahora por noche?</label><select id="cur">${[300,330,360,375,390,405,420,435,450].map(m=>`<option value="${m}"${m==420?' selected':''}>${dur(m)}</option>`).join('')}</select>
+ <p class="muted">Si duermes menos de 7 h 30 min, la app adelanta tu hora de acostarte 15 min cada noche hasta llegar a la meta.</p>
+ <label for="nap">Duración de la siesta</label><select id="nap"><option value="20" selected>20 minutos (recomendado)</option><option value="30">30 minutos</option></select>
+ <p class="muted">El libro dice 20 minutos en un sitio y 30 en otro. Empieza con 20 y súbelo a 30 solo si no te levantas aturdido.</p></div>
+ <div class="card"><h2>Antes de nada: tu salud</h2><p>¿Tienes insomnio o algún trastorno del sueño diagnosticado?</p>
+ <div class="row"><button data-act="health-no" class="pri">No, empezar el experimento</button><button data-act="health-yes">Sí</button></div>
+ <p class="muted">Esta app no es un consejo médico. Si tienes dudas, consulta a un profesional del sueño.</p></div>`;
+}
+function vBlocked(){
+ document.getElementById('daypill').textContent='En pausa';
+ document.getElementById('now').innerHTML=`<div class="k">Primero, la salud</div><div class="big">No experimentes</div><p>Si tienes insomnio o un trastorno del sueño diagnosticado, el libro es claro: no hagas este experimento. Consulta antes con un profesional del sueño.</p>`;
+ return`<div class="card"><h2>Experimento bloqueado</h2><p>Cuando un profesional te dé el visto bueno, puedes volver.</p><div class="row"><button data-act="reset">Volver a la configuración</button></div></div>`;
+}
+
+function vNow(){
+ const n=dayN(),d=today(),pl=plan(),tn=pl[Math.min(6,Math.max(0,n-1))],m=nowMin();
+ document.getElementById('daypill').textContent=n>7?'Experimento terminado':`Día ${Math.max(1,n)} de 7`;
+ let k,big,p;
+ if(d.nap&&d.nap.start&&!d.nap.end){k='Siesta en curso';big=`<span id="napt">${mmss(d.nap.start+napLen()-Date.now())}</span>`;p='Luz baja, móvil en modo avión. Si no te duermes, no pasa nada: descansar también cuenta.'}
+ else if(n>7){k='Siete días completados';big='Informe listo';p='Baja hasta el informe y revisa el veredicto.'}
+ else if(!d.nap&&inWindow()){k='Ventana de siesta abierta';big=hm(960-napLen()/60e3);p='Última hora para empezar la siesta sin invadir tu descanso nocturno.'}
+ else if(!d.nap&&m<780){k='Siesta de hoy';big='13:00 – 16:00';p=`Una sola siesta de ${S.cfg.nap} minutos dentro de la ventana.`}
+ else{k='Esta noche, a la cama';big=hm(tn.bed);p=`Despertar a las ${S.cfg.wake}. Total: ${dur(tn.sl)}.`}
+ document.getElementById('now').innerHTML=`<div class="k">${k}</div><div class="big">${big}</div><p>${p}</p><p class="muted" style="color:#c8bff0">Esta noche: cama ${hm(tn.bed)} · despertar ${S.cfg.wake}</p>`;
+}
+
+function cNight(){
+ const d=today();
+ if(d.night)return`<div class="card"><div class="step">Cada mañana</div><h2>Noche anterior</h2><div class="${d.night.ok&&d.night.q>=6?'good':'warn'}">${d.night.ok?'Dormiste en tu horario':'Te saliste del horario'} · calidad ${d.night.q}/10</div><div class="row"><button data-act="night-edit">Editar</button></div></div>`;
+ return`<div class="card"><div class="step">Cada mañana</div><h2>¿Cómo fue la noche?</h2>
+ <div class="rg"><span>Calidad</span><input type="range" min="1" max="10" value="6" id="nq" aria-label="Calidad del sueño"><b id="nqv">6</b></div>
+ <p class="muted">¿Te acostaste y te despertaste a la hora del plan?</p>
+ <div class="row"><button class="pri" data-act="night-ok">Sí, en horario</button><button data-act="night-ko">No</button></div></div>`;
+}
+
+function cNap(){
+ const d=today(),nap=S.cfg.nap;let b;
+ if(!d.pre)b=`<div class="step">Paso 1 de 3</div><h2>Antes de la siesta</h2><p class="muted">Puntúa cómo estás ahora mismo, del 1 al 10.</p>${ranges('pre',null)}<div class="row"><button class="pri" data-act="pre">Guardar notas</button></div>`;
+ else if(!d.nap){const ok=inWindow(),m=nowMin();
+  b=`<div class="step">Paso 2 de 3</div><h2>Siesta de ${nap} minutos</h2><ul class="chk"><li>Luz baja</li><li>Silencio o ruido blanco</li><li>Móvil en modo avión (deja esta pestaña abierta para la alarma)</li><li>Nunca en el coche</li></ul>
+  ${ok?'':`<div class="warn">${m<780?'La ventana abre a las 13:00.':`Ya no da tiempo: la siesta debe acabar antes de las 16:00. Más tarde invadirías tu descanso nocturno.`}</div>`}
+  <div class="row"><button class="sun" data-act="start" ${ok?'':'disabled'}>Empezar siesta</button></div>`}
+ else if(!d.nap.end)b=`<div class="step">Paso 2 de 3</div><h2>Descansando…</h2><p>Quedan <b id="napt2">${mmss(d.nap.start+napLen()-Date.now())}</b>. Sonará una alarma suave.</p><div class="row"><button data-act="stop">Terminar ya</button></div>`;
+ else if(!d.post)b=`<div class="step">Paso 3 de 3</div><h2>Después de la siesta</h2>${ranges('post',null)}
+  <label for="slept">¿Te dormiste?</label><select id="slept"><option value="si">Sí</option><option value="algo">A ratos</option><option value="no">No, pero descansé</option></select>
+  <div class="row"><button class="pri" data-act="post">Guardar notas</button></div>`;
+ else b=`<h2>Siesta de hoy hecha</h2><table><thead><tr><th>Nota</th><th class="n">Antes</th><th class="n">Después</th><th class="n">Cambio</th></tr></thead><tbody>${MET.map(([k,l])=>{const x=d.post[k]-d.pre[k];return`<tr><td>${l}</td><td class="n">${d.pre[k]}</td><td class="n">${d.post[k]}</td><td class="n">${x>0?'+':''}${x}</td></tr>`}).join('')}</tbody></table>`;
+ return`<div class="card">${b}</div>`;
+}
+
+function cMem(){
+ const d=today(),me=d.mem;let b;
+ if(!me)b=`<h2>Minitest de memoria</h2><p>Memoriza 8 palabras. A los 30 minutos intenta recordarlas.</p><div class="row"><button class="pri" data-act="mem-new">Ver 8 palabras</button></div>`;
+ else if(!me.at)b=`<h2>Memoriza</h2><div class="words">${me.w.map(w=>`<span>${w}</span>`).join('')}</div><div class="row"><button class="pri" data-act="mem-hide">Ya las tengo, ocultar</button></div>`;
+ else if(me.score==null){const left=me.at+MEM_WAIT-Date.now();memReady=left<=0;
+  b=left>0?`<h2>Espera</h2><p>Podrás escribir las palabras dentro de <b id="memt">${mmss(left)}</b>.</p><p class="muted">Puedes cerrar la app: el tiempo sigue contando.</p>`
+  :`<h2>¿Qué palabras recuerdas?</h2><label for="rec">Escríbelas separadas por comas o espacios</label><textarea id="rec" autocomplete="off"></textarea><div class="row"><button class="pri" data-act="mem-check">Comprobar</button></div>`}
+ else b=`<h2>Memoria: ${me.score}/8</h2><div class="words">${me.w.map(w=>`<span class="${me.hit.includes(w)?'hit':''}">${w}</span>`).join('')}</div>`;
+ return`<div class="card"><div class="step">Opcional, cada día</div>${b}</div>`;
+}
+
+function cPlan(){
+ const n=dayN();
+ return`<div class="card"><h2>Plan de 7 noches</h2><div class="scroll"><table><thead><tr><th>Noche</th><th>Día</th><th class="n">Cama</th><th class="n">Despertar</th><th class="n">Sueño</th></tr></thead><tbody>
+ ${plan().map(p=>`<tr class="${p.n==n?'cur':''}"><td>${p.n}</td><td>${p.date.toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})}</td><td class="n">${hm(p.bed)}</td><td class="n">${S.cfg.wake}</td><td class="n">${dur(p.sl)}</td></tr>`).join('')}
+ </tbody></table></div><p class="muted">Siempre a la misma hora, fines de semana incluidos.</p></div>`;
+}
+
+function cReport(){
+ const ds=Object.values(S.days||{}),naps=ds.filter(d=>d.pre&&d.post),nights=ds.filter(d=>d.night);
+ const bar=(v,c)=>`<div class="bar"><i style="width:${v*10}%;background:${c}"></i><small>${f1(v)}</small></div>`;
+ const rows=MET.map(([k,l])=>{const a=avg(naps.map(d=>d.pre[k])),b=avg(naps.map(d=>d.post[k]));return`<div class="r"><span>${l}</span><div>${a==null?'<span class="muted">Sin datos</span>':bar(a,'#a79fc2')+bar(b,'var(--moon)')}</div></div>`}).join('');
+ const delta=naps.length?avg(naps.map(d=>(d.post.e-d.pre.e+d.post.c-d.pre.c)/2)):null;
+ const good=nights.filter(d=>d.night.ok&&d.night.q>=6).length,mem=avg(ds.filter(d=>d.mem&&d.mem.score!=null).map(d=>d.mem.score));
+ let v,cls;
+ if(naps.length<3||nights.length<3){v='Aún faltan datos: necesitas al menos 3 siestas y 3 noches registradas.';cls=''}
+ else if(delta>=1&&good>=nights.length*.7){v='La siesta te mejora el día sin robarte la noche. Enhorabuena: eres bifásico.';cls='good'}
+ else if(delta>=1){v='La siesta te ayuda por la tarde, pero tus noches empeoran. Adelántala o redúcela a 20 minutos.';cls='warn'}
+ else{v='La siesta no te aporta una mejora clara. Quédate con un único bloque nocturno.';cls='warn'}
+ const n=dayN();
+ return`<div class="card wide"><div class="step">${n>7?'Resultado final':'Informe provisional · se cierra el día 7'}</div><h2>¿Te funciona la siesta?</h2>
+ <div class="verdict ${cls}" style="background:none;border:0;padding:0">${v}</div>
+ <div class="grid" style="margin-top:14px"><div class="bars"><p class="muted">Media antes (gris) y después (violeta) de la siesta · ${naps.length} siestas</p>${rows}</div>
+ <div><table><tbody><tr><td>Mejora media de energía y concentración</td><td class="n">${delta==null?'—':(delta>0?'+':'')+f1(delta)}</td></tr>
+ <tr><td>Noches buenas (en horario y calidad 6 o más)</td><td class="n">${good}/${nights.length}</td></tr>
+ <tr><td>Memoria media</td><td class="n">${mem==null?'—':f1(mem)+'/8'}</td></tr>
+ <tr><td>Días registrados</td><td class="n">${ds.length}</td></tr></tbody></table></div></div></div>`;
+}
+
+function cTools(){
+ return`<div class="card"><h2>Si trabajas</h2><p>Plantea la siesta como higiene mental, no como pereza:</p><p><i>«Voy a probar una siesta corta para rendir mejor por la tarde sin perder horas de sueño.»</i></p><div class="row"><button data-act="copy-phrase">Copiar frase</button></div></div>
+ <div class="card"><h2>Ajustes</h2><label for="napset">Duración de la siesta</label><select id="napset"><option value="20"${S.cfg.nap==20?' selected':''}>20 minutos</option><option value="30"${S.cfg.nap==30?' selected':''}>30 minutos</option></select>
+ <div class="row"><button data-act="copy">Copiar mis datos</button><button data-act="reset">Reiniciar experimento</button></div><p class="muted" id="msg"></p></div>`;
+}
+
+function render(){
+ const main=document.getElementById('main');
+ if(!S||!S.cfg){main.innerHTML=S&&S.blocked?vBlocked():vSetup();drawDial();return}
+ vNow();drawDial();
+ main.innerHTML=cNap()+cNight()+cMem()+cPlan()+cReport()+cTools();
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('input',e=>{const o=document.getElementById(e.target.id+'v');if(o)o.textContent=e.target.value});
+document.addEventListener('change',e=>{if(e.target.id==='napset'){S.cfg.nap=+e.target.value;save();render()}});
+let resetArm=0;
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=S&&S.cfg?today():null;
+ if(a==='health-yes'){S={blocked:true};save()}
+ else if(a==='health-no'){S={cfg:{wake:document.getElementById('wake').value||'07:00',current:+document.getElementById('cur').value,target:450,nap:+document.getElementById('nap').value,start:dkey()},days:{}};save()}
+ else if(a==='reset'){if(S&&S.cfg&&Date.now()-resetArm>4000){resetArm=Date.now();b.textContent='Pulsa otra vez para borrar todo';return}S=null;try{localStorage.removeItem(K)}catch(x){}if(ref)try{await ref.set({s:'null',t:Date.now()})}catch(x){}}
+ else if(a==='night-ok'||a==='night-ko'){d.night={ok:a==='night-ok',q:+document.getElementById('nq').value};save()}
+ else if(a==='night-edit'){delete d.night;save()}
+ else if(a==='pre'){d.pre=readR('pre');save()}
+ else if(a==='start'){chimePrime();d.nap={start:Date.now()};save()}
+ else if(a==='stop'){d.nap.end=Date.now();save()}
+ else if(a==='post'){d.post=readR('post');d.nap.slept=document.getElementById('slept').value;save()}
+ else if(a==='mem-new'){const w=[...WORDS].sort(()=>Math.random()-.5).slice(0,8);d.mem={w};save()}
+ else if(a==='mem-hide'){d.mem.at=Date.now();save()}
+ else if(a==='mem-check'){const said=new Set(document.getElementById('rec').value.split(/[\s,;.]+/).map(norm).filter(Boolean));d.mem.hit=d.mem.w.filter(w=>said.has(norm(w)));d.mem.score=d.mem.hit.length;save()}
+ else if(a==='copy'||a==='copy-phrase'){const txt=a==='copy'?JSON.stringify(S,null,1):'Voy a probar una siesta corta para rendir mejor por la tarde sin perder horas de sueño.';try{await navigator.clipboard.writeText(txt);b.textContent='Copiado'}catch(x){b.textContent='No se pudo copiar'}return}
+ render();
+});
+function chimePrime(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+
+/* ---------- reloj ---------- */
+setInterval(()=>{
+ tickDial();if(!S||!S.cfg)return;const d=(S.days||{})[dkey()];
+ if(d&&d.nap&&d.nap.start&&!d.nap.end){const left=d.nap.start+napLen()-Date.now();
+  if(left<=0){d.nap.end=d.nap.start+napLen();save();chime();render();return}
+  for(const id of['napt','napt2']){const el=document.getElementById(id);if(el)el.textContent=mmss(left)}}
+ if(d&&d.mem&&d.mem.at&&d.mem.score==null){const left=d.mem.at+MEM_WAIT-Date.now(),el=document.getElementById('memt');
+  if(left<=0&&!memReady){render();return}if(el)el.textContent=mmss(left)}
+},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+
+render();
+
+/* ---------- sincronización con tu cuenta (si está disponible) ---------- */
+(async()=>{try{
+ if(!window.claude||!window.claude.use)return;
+ const [db,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!u)return;
+ const id=await u.id();if(!id)return;
+ ref=db.collection('data/users/'+id).doc('state');
+ const snap=await ref.get();const val=snap&&typeof snap.data==='function'?snap.data():snap;
+ if(val&&val.s&&(!S||!S.t||val.t>S.t)){S=JSON.parse(val.s);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}render()}
+ else if(S)push();
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
